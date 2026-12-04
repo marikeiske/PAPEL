@@ -1,3 +1,4 @@
+require('dotenv').config();
 const express = require('express');
 const ejs = require('ejs');
 const path = require('path');
@@ -11,8 +12,11 @@ const porta = 8080;
 const app = express();
 
 
-const newSecret = 'this-is-a-secret';
-app.use(session({ secret: newSecret }));
+const sessionSecret = process.env.SESSION_SECRET;
+if (!sessionSecret || sessionSecret.length < 32) throw new Error('SESSION_SECRET inválido ou ausente');
+app.use(session({ secret: sessionSecret, resave: false, saveUninitialized: false,
+  cookie: { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production' }
+}));
 app.use(bodyParser.urlencoded({ extended: true }));
 app.engine('html', ejs.renderFile);
 app.set('view engine', 'html');
